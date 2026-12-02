@@ -52,12 +52,16 @@
         <tbody>
             <tr ng-repeat="lineItem in vm.displayedLineItems">
                 <td openlmis-invalid="{{lineItem.$lineError ? lineItem.$lineError.message : ''}}">
-                    <input type="checkbox"
-                        id="reverse-{{$index}}"
-                        aria-label="{{'stockTransactionHistoryReverse.reverse' | message}}: {{lineItem.orderable.fullProductName}}"
-                        ng-model="lineItem.$selected"
-                        ng-change="vm.selectionChanged(lineItem)"
-                        ng-disabled="!lineItem.$reversible"/>
+                    <!-- openlmis-popover is set on a wrapper: the td directive of ui-components
+                         clears it when set on the cell itself. -->
+                    <div openlmis-popover="{{lineItem.$notReversibleMessage || ''}}">
+                        <input type="checkbox"
+                            id="reverse-{{$index}}"
+                            aria-label="{{'stockTransactionHistoryReverse.reverse' | message}}: {{lineItem.orderable.fullProductName}}"
+                            ng-model="lineItem.$selected"
+                            ng-change="vm.selectionChanged(lineItem)"
+                            ng-disabled="!lineItem.$reversible"/>
+                    </div>
                 </td>
                 <td>{{lineItem.orderable.productCode}}</td>
                 <td>{{lineItem.orderable.fullProductName}}</td>
@@ -109,7 +113,7 @@
 </section>
 
 <section class="openlmis-toolbar">
-    <button type="button" class="primary" ng-click="vm.submit()" ng-disabled="!vm.lineItems.length">
+    <button type="button" class="primary" ng-click="vm.submit()" ng-disabled="!vm.hasReversibleLines()">
         {{'stockTransactionHistoryReverse.submit' | message}}
     </button>
     <button type="button" ng-click="vm.goToDetail()">
