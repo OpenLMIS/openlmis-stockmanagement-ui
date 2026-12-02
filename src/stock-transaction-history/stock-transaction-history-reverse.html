@@ -52,22 +52,19 @@
         <tbody>
             <tr ng-repeat="lineItem in vm.displayedLineItems">
                 <td openlmis-invalid="{{lineItem.$lineError ? lineItem.$lineError.message : ''}}">
-                    <input type="checkbox"
-                        id="reverse-{{$index}}"
-                        aria-label="{{'stockTransactionHistoryReverse.reverse' | message}}: {{lineItem.orderable.fullProductName}}"
-                        ng-model="lineItem.$selected"
-                        ng-change="vm.selectionChanged(lineItem)"
-                        ng-disabled="!lineItem.$reversible"
-                        ng-attr-title="{{lineItem.$notReversibleMessage || undefined}}"
-                        ng-attr-aria-describedby="{{lineItem.$notReversibleMessage ? 'reverse-not-reversible-' + $index : undefined}}"/>
+                    <!-- openlmis-popover is set on a wrapper: the td directive of ui-components
+                         clears it when set on the cell itself. -->
+                    <div openlmis-popover="{{lineItem.$notReversibleMessage || ''}}">
+                        <input type="checkbox"
+                            id="reverse-{{$index}}"
+                            aria-label="{{'stockTransactionHistoryReverse.reverse' | message}}: {{lineItem.orderable.fullProductName}}"
+                            ng-model="lineItem.$selected"
+                            ng-change="vm.selectionChanged(lineItem)"
+                            ng-disabled="!lineItem.$reversible"/>
+                    </div>
                 </td>
                 <td>{{lineItem.orderable.productCode}}</td>
-                <td>
-                    {{lineItem.orderable.fullProductName}}
-                    <span class="not-reversible-reason"
-                        id="reverse-not-reversible-{{$index}}"
-                        ng-if="lineItem.$notReversibleMessage">{{lineItem.$notReversibleMessage}}</span>
-                </td>
+                <td>{{lineItem.orderable.fullProductName}}</td>
                 <td>{{lineItem.lot ? lineItem.lot.lotCode : ('stockTransactionHistory.noLot' | message)}}</td>
                 <td>{{lineItem.occurredDate | openlmisDate}}</td>
                 <td><span class="openlmis-long-text">{{lineItem.source | nameWithFreeText:lineItem.sourceFreeText}}</span></td>
