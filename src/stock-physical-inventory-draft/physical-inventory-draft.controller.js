@@ -475,7 +475,11 @@
                         });
                     }, function(errorResponse) {
                         loadingModalService.close();
-                        alertService.error(errorResponse.data.message);
+                        if (physicalInventoryService.isAlreadySubmitted(errorResponse)) {
+                            showAlreadySubmitted();
+                        } else {
+                            alertService.error(errorResponse.data.message);
+                        }
                     });
                 });
             });
@@ -545,8 +549,13 @@
                         reload: true
                     });
                 })
-                    .catch(function() {
+                    .catch(function(errorResponse) {
                         loadingModalService.close();
+                        if (physicalInventoryService.isAlreadySubmitted(errorResponse)) {
+                            showAlreadySubmitted();
+                        } else if (physicalInventoryService.isAlreadyDeleted(errorResponse)) {
+                            leaveWithError('stockPhysicalInventory.alreadyDeleted');
+                        }
                     });
             });
         };
@@ -589,18 +598,36 @@
                                     $state.go('openlmis.stockmanagement.stockCardSummaries', {
                                         program: program.id,
                                         facility: facility.id,
-                                        includeInactive: false
+                                        includeInactive: false,
+                                        page: 0,
+                                        size: 10
                                     });
                                 });
                         }, function(errorResponse) {
                             loadingModalService.close();
-                            alertService.error(errorResponse.data.message);
-                            physicalInventoryDraftCacheService.removeById(draft.id);
+                            if (physicalInventoryService.isAlreadySubmitted(errorResponse)) {
+                                showAlreadySubmitted();
+                            } else {
+                                alertService.error(messageOf(errorResponse));
+                            }
                         });
                     });
                 });
             }
         };
+
+        function showAlreadySubmitted() {
+            leaveWithError('stockPhysicalInventory.alreadySubmitted');
+        }
+
+        // The alert is opened before the global server error handler shows its generic one (which it
+        // skips while another alert is open), and the navigation does not wait for the alert to close.
+        function leaveWithError(messageKey) {
+            alertService.error(messageKey);
+            $state.go('openlmis.stockmanagement.physicalInventory', $stateParams, {
+                reload: true
+            });
+        }
 
         function messageOf(errorResponse) {
             if (errorResponse && errorResponse.data && errorResponse.data.message) {

@@ -19,9 +19,11 @@ import { useHistory } from 'react-router-dom';
 import TrashButton from '../react-components/buttons/trash-button';
 import confirmAlertCustom from '../react-components/modals/confirm';
 import ProgressBar from './progress-bar';
+import { handleAlreadySubmitted, handleAlreadyDeleted } from './already-submitted';
 
 const WizardStep = ({ children, currentStep, stepsCount, previous, formInvalid, disableButtons,
-                        physicalInventoryId, physicalInventoryService, physicalInventoryDraftCacheService}) => {
+                        physicalInventoryId, physicalInventoryService, physicalInventoryDraftCacheService,
+                        alertService}) => {
     const history = useHistory();
 
 
@@ -31,7 +33,12 @@ const WizardStep = ({ children, currentStep, stepsCount, previous, formInvalid, 
             history.replace('/');
         } else {
             physicalInventoryService.deleteDraft(physicalInventoryId)
-            .then(() => history.replace('/'));
+            .then(() => history.replace('/'))
+            .catch(response => {
+                const leave = () => history.replace('/');
+                handleAlreadySubmitted(response, physicalInventoryService, alertService, leave)
+                    || handleAlreadyDeleted(response, physicalInventoryService, alertService, leave);
+            });
         }
     };
 

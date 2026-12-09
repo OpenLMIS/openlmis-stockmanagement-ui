@@ -5,8 +5,11 @@ Improvements:
 
 Bug fixes:
 * [OLMIS-8419](https://openlmis.atlassian.net/browse/OLMIS-8419): New lot codes longer than 20 characters or outside the GS1 character set are refused on entry, and a lot the server refuses is named in the error with the rule explained.
+* [OLMIS-8424](https://openlmis.atlassian.net/browse/OLMIS-8424): Viewing or creating a shipment no longer replaces the stock card summaries cached for offline use at the supplying facility with the order's products only. A query narrowed by product, date, code, name or lot is cached apart from the full summaries. A document already overwritten is restored at the next login or online Receive or Physical Inventory visit.
 * [OLMIS-8408](https://openlmis.atlassian.net/browse/OLMIS-8408): Physical inventory keeps a lot created during a failed save or submit, so it is no longer sent as 'no lot defined'.
 * [OLMIS-8381](https://openlmis.atlassian.net/browse/OLMIS-8381): Saving a reason removes assignments before adding new ones, so changing an assignment's "Show reason" setting by removing it and adding it back is always saved, instead of sometimes keeping the old setting or losing the assignment.
+* [OLMIS-8420](https://openlmis.atlassian.net/browse/OLMIS-8420): Stock on Hand hides inactive stock cards unless "Include inactive items" is ticked, also when the page is opened without the parameter in the URL or after submitting an adjustment or physical inventory.
+* [OLMIS-8376](https://openlmis.atlassian.net/browse/OLMIS-8376): A physical inventory draft that was already submitted elsewhere is handled the same way on Submit, Save and Delete, on desktop and mobile: the user is told to start a new physical inventory and is taken back to the list, and the stale draft is removed from local storage. Opening the Physical Inventory list online also removes cached drafts the server no longer has, so they are no longer offered offline; if such a draft had unsaved changes, the user is told they were discarded. Other submit errors no longer discard the cached draft. Deleting a draft that was already deleted elsewhere tells the user so, removes the cached draft and returns to the list, instead of showing a generic server error.
 
 2.2.0 / 2026-09-28
 ==================
