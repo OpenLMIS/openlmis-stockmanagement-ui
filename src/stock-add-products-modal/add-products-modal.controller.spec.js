@@ -172,6 +172,18 @@ describe('AddProductsModalController', function() {
             expect(form.$setSubmitted).not.toHaveBeenCalled();
         });
 
+        it('should keep the duplicate lot code error when the user leaves a valid new lot code', function() {
+            var form = jasmine.createSpyObj('productForm', ['$setSubmitted']);
+            vm.newLot.lotCode = 'QA-AB-1';
+            vm.newLot.lotCodeInvalid = 'stockEditLotModal.lotCodeInvalid';
+
+            vm.newLotCodeBlurred(form);
+            $timeout.flush();
+
+            expect(vm.newLot.lotCodeInvalid).toEqual('stockEditLotModal.lotCodeInvalid');
+            expect(form.$setSubmitted).not.toHaveBeenCalled();
+        });
+
         it('should add when new lot code no added yet', function() {
             vm.selectedOrderableGroup = [item1];
             vm.selectedLot = item1.lot;

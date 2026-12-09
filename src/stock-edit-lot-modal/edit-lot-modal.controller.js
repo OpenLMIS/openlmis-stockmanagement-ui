@@ -206,8 +206,9 @@
          */
         function lotCodeBlurred(form) {
             $timeout(function() {
-                vm.newLot.lotCodeInvalid = lotCodeValidator.validate(vm.newLot.lotCode);
-                if (vm.newLot.lotCodeInvalid) {
+                var gs1Error = lotCodeValidator.validate(vm.newLot.lotCode);
+                if (gs1Error) {
+                    vm.newLot.lotCodeInvalid = gs1Error;
                     form.$setSubmitted();
                 }
             });

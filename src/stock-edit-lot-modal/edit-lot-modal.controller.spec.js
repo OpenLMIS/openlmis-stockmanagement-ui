@@ -159,5 +159,17 @@ describe('EditLotModalController', function() {
             expect(that.vm.newLot.lotCodeInvalid).not.toBeDefined();
             expect(form.$setSubmitted).not.toHaveBeenCalled();
         });
+
+        it('should keep the duplicate lot code error when the user leaves a valid lot code', function() {
+            var form = jasmine.createSpyObj('editLotForm', ['$setSubmitted']);
+            that.vm.newLot.lotCode = 'QA-AB-1';
+            that.vm.newLot.lotCodeInvalid = 'stockEditLotModal.lotCodeInvalid';
+
+            that.vm.lotCodeBlurred(form);
+            that.$timeout.flush();
+
+            expect(that.vm.newLot.lotCodeInvalid).toEqual('stockEditLotModal.lotCodeInvalid');
+            expect(form.$setSubmitted).not.toHaveBeenCalled();
+        });
     });
 });

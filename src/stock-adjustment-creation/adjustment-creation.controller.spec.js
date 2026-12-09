@@ -597,6 +597,18 @@ describe('StockAdjustmentCreationController', function() {
             expect(vm.newLot.lotCodeInvalid).toBeUndefined();
             expect(form.$setSubmitted).not.toHaveBeenCalled();
         });
+
+        it('should keep the duplicate lot code error when the user leaves a valid new lot code', function() {
+            var form = jasmine.createSpyObj('productForm', ['$setSubmitted']);
+            vm.newLot.lotCode = 'QA-AB-1';
+            vm.newLot.lotCodeInvalid = 'stockEditLotModal.lotCodeInvalid';
+
+            vm.newLotCodeBlurred(form);
+            $timeout.flush();
+
+            expect(vm.newLot.lotCodeInvalid).toEqual('stockEditLotModal.lotCodeInvalid');
+            expect(form.$setSubmitted).not.toHaveBeenCalled();
+        });
     });
 
     it('should search from added line items', function() {
