@@ -53,14 +53,18 @@
             <tr ng-repeat="lineItem in vm.displayedLineItems">
                 <td openlmis-invalid="{{lineItem.$lineError ? lineItem.$lineError.message : ''}}">
                     <!-- openlmis-popover is set on a wrapper: the td directive of ui-components
-                         clears it when set on the cell itself. -->
+                         clears it when set on the cell itself. The label keeps the whole cell
+                         clickable: ui-components adds it only when the checkbox is a direct
+                         child of the td. -->
                     <div openlmis-popover="{{lineItem.$notReversibleMessage || ''}}">
-                        <input type="checkbox"
-                            id="reverse-{{$index}}"
-                            aria-label="{{'stockTransactionHistoryReverse.reverse' | message}}: {{lineItem.orderable.fullProductName}}"
-                            ng-model="lineItem.$selected"
-                            ng-change="vm.selectionChanged(lineItem)"
-                            ng-disabled="!lineItem.$reversible"/>
+                        <label class="checkbox">
+                            <input type="checkbox"
+                                id="reverse-{{$index}}"
+                                aria-label="{{'stockTransactionHistoryReverse.reverse' | message}}: {{lineItem.orderable.fullProductName}}"
+                                ng-model="lineItem.$selected"
+                                ng-change="vm.selectionChanged(lineItem)"
+                                ng-disabled="!lineItem.$reversible"/>
+                        </label>
                     </div>
                 </td>
                 <td>{{lineItem.orderable.productCode}}</td>
