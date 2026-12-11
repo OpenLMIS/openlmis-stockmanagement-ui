@@ -98,7 +98,8 @@
         });
     }
 
-    // Pages in the browser so the counts skip products without an active stock card.
+    // The repository drops products without an active stock card after the server has paged them,
+    // so the whole list is loaded and paged here to keep the counts right.
     function queryActiveOnly(repository, params, stateParams) {
         var allParams = angular.copy(params),
             page = parseInt(stateParams.page, 10),
@@ -109,9 +110,7 @@
 
         return repository.query(allParams)
             .then(function(summariesPage) {
-                var summaries = summariesPage.content.filter(function(summary) {
-                    return summary.canFulfillForMe.length > 0;
-                });
+                var summaries = summariesPage.content;
 
                 return {
                     content: summaries.slice(page * size, (page + 1) * size),

@@ -478,6 +478,11 @@ describe('StockCardSummaryRepositoryImpl', function() {
         });
 
         it('should return only active cards when includeInactive is false', function() {
+            stockCardSummary1.canFulfillForMe[0].active = true;
+            stockCardSummary1.canFulfillForMe[1].active = false;
+            stockCardSummary1.canFulfillForMe[2].active = true;
+            stockCardSummary2.canFulfillForMe[0].active = true;
+            stockCardSummary2.canFulfillForMe[1].active = true;
             StockCardSummaryResource.query.andReturn($q.resolve(summariesPage));
 
             params.includeInactive = 'false';
@@ -490,7 +495,32 @@ describe('StockCardSummaryRepositoryImpl', function() {
 
             $rootScope.$apply();
 
-            expect(result).toEqual(summariesPage);
+            expect(result.content.length).toEqual(2);
+            expect(result.content[0].canFulfillForMe.length).toEqual(2);
+            expect(result.content[1].canFulfillForMe.length).toEqual(2);
+        });
+
+        it('should drop products without an active card when includeInactive is false', function() {
+            stockCardSummary1.canFulfillForMe.forEach(function(fulfill) {
+                fulfill.active = false;
+            });
+            stockCardSummary2.canFulfillForMe.forEach(function(fulfill) {
+                fulfill.active = true;
+            });
+            StockCardSummaryResource.query.andReturn($q.resolve(summariesPage));
+
+            params.includeInactive = 'false';
+
+            var result;
+            stockCardSummaryRepositoryImpl.query(params)
+                .then(function(response) {
+                    result = response;
+                });
+
+            $rootScope.$apply();
+
+            expect(result.content.length).toEqual(1);
+            expect(result.content[0].orderable).toEqual(orderables[3]);
         });
 
     });

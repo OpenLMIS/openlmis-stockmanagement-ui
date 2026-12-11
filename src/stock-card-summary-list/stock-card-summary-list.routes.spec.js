@@ -53,12 +53,10 @@ describe('openlmis.stockmanagement.stockCardSummaries state', function() {
         });
     });
 
-    it('should page and count only products with an active stock card without inactive items', function() {
-        var withoutActiveCard = new StockCardSummaryDataBuilder().withoutCanFulfillForMe()
-                .build(),
-            third = new StockCardSummaryDataBuilder().build();
+    it('should page and count the listed products in the browser without inactive items', function() {
+        var third = new StockCardSummaryDataBuilder().build();
         stockCardRepositoryMock.query.andReturn($q.when({
-            content: [stockCardSummaries[0], withoutActiveCard, stockCardSummaries[1], third]
+            content: [stockCardSummaries[0], stockCardSummaries[1], third]
         }));
 
         goToUrl('/stockmanagement/stockCardSummaries' +
