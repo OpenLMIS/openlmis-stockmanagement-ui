@@ -245,8 +245,8 @@
                 summary.canFulfillForMe = _.filter(summary.canFulfillForMe, function(item) {
                     return item.active === true;
                 });
-                return summary;
-            }, []);
+                return summary.canFulfillForMe.length > 0;
+            });
         }
     }
 })();

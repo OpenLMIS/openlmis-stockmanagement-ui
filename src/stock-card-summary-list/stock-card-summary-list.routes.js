@@ -80,9 +80,12 @@
                     }
                     return paginationService.registerUrl($stateParams, function(stateParams) {
                         if (stateParams.program) {
+                            var repository = new StockCardSummaryRepository(new StockCardSummaryRepositoryImpl());
 
-                            return new StockCardSummaryRepository(new StockCardSummaryRepositoryImpl())
-                                .query(params);
+                            if (params.includeInactive === 'true') {
+                                return repository.query(params);
+                            }
+                            return queryActiveOnly(repository, params, stateParams);
                         }
                         return undefined;
                     }, {
@@ -93,5 +96,28 @@
                 }
             }
         });
+    }
+
+    // The repository drops products without an active stock card after the server has paged them,
+    // so the whole list is loaded and paged here to keep the counts right.
+    function queryActiveOnly(repository, params, stateParams) {
+        var allParams = angular.copy(params),
+            page = parseInt(stateParams.page, 10),
+            size = parseInt(stateParams.size, 10);
+
+        delete allParams.page;
+        delete allParams.size;
+
+        return repository.query(allParams)
+            .then(function(summariesPage) {
+                var summaries = summariesPage.content;
+
+                return {
+                    content: summaries.slice(page * size, (page + 1) * size),
+                    number: page,
+                    size: size,
+                    totalElements: summaries.length
+                };
+            });
     }
 })();

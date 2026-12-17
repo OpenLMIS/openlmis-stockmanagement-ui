@@ -17,7 +17,7 @@ describe('openlmis.stockmanagement.stockCardSummaries state', function() {
 
     var $q, $state, $rootScope, $location, $templateCache, state, STOCKMANAGEMENT_RIGHTS, authorizationService,
         stockCardRepositoryMock, StockCardSummaryDataBuilder, stockCardSummaries, facilityProgramCacheService,
-        offlineService;
+        offlineService, paginationService;
 
     beforeEach(function() {
         loadModules();
@@ -40,19 +40,33 @@ describe('openlmis.stockmanagement.stockCardSummaries state', function() {
         expect(getResolvedValue('stockCardSummaries')).toEqual(stockCardSummaries);
     });
 
-    it('should call stock card summary repository with parameters', function() {
+    it('should call stock card summary repository for the whole list without inactive items', function() {
         goToUrl('/stockmanagement/stockCardSummaries' +
             '?page=0&size=10&facility=facility-id&program=program-id');
 
         expect(getResolvedValue('stockCardSummaries')).toEqual(stockCardSummaries);
         expect(stockCardRepositoryMock.query).toHaveBeenCalledWith({
-            page: '0',
-            size: '10',
             facilityId: 'facility-id',
             programId: 'program-id',
             includeInactive: 'false',
             nonEmptyOnly: true
         });
+    });
+
+    it('should page and count the listed products in the browser without inactive items', function() {
+        var third = new StockCardSummaryDataBuilder().build();
+        stockCardRepositoryMock.query.andReturn($q.when({
+            content: [stockCardSummaries[0], stockCardSummaries[1], third]
+        }));
+
+        goToUrl('/stockmanagement/stockCardSummaries' +
+            '?page=1&size=2&facility=facility-id&program=program-id');
+
+        expect(getResolvedValue('stockCardSummaries')).toEqual([third]);
+        expect(paginationService.getTotalItems('stockCardList')).toEqual(3);
+        expect(paginationService.getShowingItems('stockCardList')).toEqual(1);
+        expect(paginationService.getPage('stockCardList')).toEqual(1);
+        expect(paginationService.getSize('stockCardList')).toEqual(2);
     });
 
     it('should pass includeInactive to stock card summary repository', function() {
@@ -136,6 +150,7 @@ describe('openlmis.stockmanagement.stockCardSummaries state', function() {
             STOCKMANAGEMENT_RIGHTS = $injector.get('STOCKMANAGEMENT_RIGHTS');
             StockCardSummaryDataBuilder = $injector.get('StockCardSummaryDataBuilder');
             facilityProgramCacheService = $injector.get('facilityProgramCacheService');
+            paginationService = $injector.get('paginationService');
         });
     }
 
